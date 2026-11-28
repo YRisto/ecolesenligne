@@ -56,7 +56,9 @@ p { margin: 0; }
 .papier .btn.fil { background: rgba(70, 48, 10, .07); color: var(--encre); border-color: var(--or3); }
 .btn[disabled] { filter: grayscale(.85); opacity: .45; cursor: default; }
 .btn.petit { min-height: 2.5rem; padding: .28rem .8rem; font-size: 1rem; }
-.btn.grand { min-height: 3.5rem; font-size: 1.28rem; padding: .5rem 1.8rem; }
+.btn.grand { min-height: 3.4rem; font-size: 1.28rem; padding: .45rem 1.6rem; }
+.btn small { display: block; font: 600 .84rem/1.2 var(--corps); opacity: .92; padding-top: .1rem; }
+.puce .mini { margin: -.2rem 0; }
 .btn:focus-visible, .carte-sc:focus-visible, .camp:focus-visible, .tac:focus-visible, .tuile:focus-visible, .choix:focus-visible { outline: .2rem solid #fff; outline-offset: .14rem; }
 
 /* ---- Papier encadré ---- */
@@ -67,7 +69,7 @@ p { margin: 0; }
 .bandeau.clair { color: #1a1206; text-shadow: none; }
 .bandeau .puce { box-shadow: 0 0 0 .09rem rgba(255, 248, 227, .9); }
 .bandeau h2, .bandeau h3, .bandeau .nomT { color: inherit; flex: 1; min-width: 0; }
-.corpsF { padding: .6rem .75rem .7rem; display: flex; flex-direction: column; gap: .5rem; }
+.corpsF { padding: .55rem .75rem .6rem; display: flex; flex-direction: column; gap: .45rem; }
 
 /* ---- Accueil et préparation ---- */
 #accueil, #prepa { overflow-y: auto; padding: 1.4rem 1.2rem 2rem; align-items: center; background: linear-gradient(180deg, rgba(6, 20, 15, .78), rgba(6, 20, 15, .93)), url(carte.jpg) center 30% / cover; }
@@ -144,7 +146,7 @@ p { margin: 0; }
 .etape.on { background: var(--c); color: #fff; border-color: var(--or2); box-shadow: 0 0 0 .1rem rgba(248, 232, 176, .35); }
 .etape.on i { background: #fff; color: var(--c); border-color: #fff; }
 .etape.fait { color: var(--or2); }
-.consigne { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-left: .45rem solid var(--c, var(--or3)); font-size: 1.08rem; font-weight: 600; border-radius: .2rem; box-shadow: 0 .15rem .45rem rgba(0, 0, 0, .4); }
+.consigne { display: flex; align-items: center; gap: .6rem; padding: .4rem .7rem; border-left: .45rem solid var(--c, var(--or3)); font-size: 1.08rem; font-weight: 600; border-radius: .2rem; box-shadow: 0 .15rem .45rem rgba(0, 0, 0, .4); }
 .consigne b.gros { font: 800 1.9rem/1 var(--corps); color: var(--c, var(--encre)); font-variant-numeric: lining-nums; }
 .ligne { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .ligne.fin { justify-content: flex-end; }
@@ -165,6 +167,7 @@ p { margin: 0; }
 .rangee { display: flex; align-items: center; gap: .65rem; }
 .rangee .t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: .05rem; }
 .rangee .t b { font-size: 1.08rem; }
+.rangee .t .ligne { gap: .1rem .6rem; }
 .pips { color: var(--or3); letter-spacing: .06em; white-space: nowrap; font-size: .95rem; font-weight: 600; }
 .jauge { display: flex; align-items: center; gap: .7rem; width: 100%; }
 .jauge output { min-width: 4.6rem; text-align: right; font: 800 1.3rem/1 var(--corps); font-variant-numeric: lining-nums tabular-nums; }
@@ -301,7 +304,7 @@ table.mat td.mm { background: #e58a7c; } table.mat td.m { background: #f3cdc5; }
 /* ---- Grand écran ou téléphone couché : panneau à droite, fenêtres sur deux colonnes ---- */
 @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
   #corps { flex-direction: row; }
-  #panneau { width: min(22rem, 42%); max-height: none; border-top: 0; border-left: .16rem solid var(--or); padding: .8rem .8rem 0; gap: .7rem; }
+  #panneau { width: min(23.5rem, 42%); max-height: none; border-top: 0; border-left: .16rem solid var(--or); padding: .7rem .8rem 0; gap: .55rem; }
   .actions { margin: auto -.8rem 0; padding: .6rem .8rem .8rem; }
   .fen.bat { max-width: 62rem; }
   .batG { flex-direction: row; align-items: flex-start; gap: 1rem; }
@@ -1350,14 +1353,14 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
   // ---------- panneau ----------
   function pips(n) { var s = ''; for (var i = 0; i < 3; i++) s += i < n ? '●' : '○'; return s; }
   function relPuce(f) { if (f === me) return '<span class="puce or">Vous</span>'; if (f === 'reb') return ''; var r = E.rel(X, me, f); return '<span class="puce ' + (r === 'guerre' ? 'feu' : r === 'treve' ? 'ambre' : 'vert') + '">' + (r === 'guerre' ? ICO.epees + 'En guerre' : r === 'treve' ? ICO.sablier + 'Trêve' : ICO.lien + 'Alliée') + '</span>'; }
-  function genLine(id) { var d = X.gd[id], r = E.rank(X, id); return '<div class="rangee">' + portrait(id, X.G.gen[id] ? X.G.gen[id].f : d.f, 2.7) + '<div class="t"><b>' + esc(d.name) + (r ? ' <span class="puce or">' + E.RANKS[r] + '</span>' : '') + '</b><span class="pips">Attaque ' + pips(d.att) + '&ensp;Défense ' + pips(d.def) + '</span>' + (d.trait ? '<span class="sous">' + E.TRAITS[d.trait].n + ' : ' + E.TRAITS[d.trait].d + '</span>' : '') + '</div></div>'; }
-  function terrInfo(t) {
+  function genLine(id) { var d = X.gd[id], r = E.rank(X, id); return '<div class="rangee">' + portrait(id, X.G.gen[id] ? X.G.gen[id].f : d.f, 2.7) + '<div class="t"><span class="ligne"><b>' + esc(d.name) + '</b>' + (r ? '<span class="puce or">' + E.RANKS[r] + '</span>' : '') + '<span class="pips">Att. ' + pips(d.att) + '&ensp;Déf. ' + pips(d.def) + '</span></span>' + (d.trait ? '<span class="sous">' + E.TRAITS[d.trait].n + ' : ' + E.TRAITS[d.trait].d + '</span>' : '') + '</div></div>'; }
+  function terrInfo(t, haut) {
     if (!t) return ''; var T = X.G.T[t], m = M.by[t], vis = visible(t), ter = E.TERR[m.terrain], c = col(T.o);
-    var h = '<div class="papier fiche"><div class="bandeau' + clair(c) + '" style="--c:' + c + '">' + flag(T.o, 2.3) + '<span class="nomT">' + esc(E.tname(X, t)) + '</span><span class="jeton" style="--c:rgba(0,0,0,.6)">' + (vis ? T.a : '?') + '</span></div><div class="corpsF"><div class="chips"><span class="puce">' + esc(X.fd[T.o].name) + '</span>' + relPuce(T.o);
-    if (X.capOf[t]) h += '<span class="puce or">' + ICO.etoile + 'Capitale : ' + esc(E.capName(X, X.capOf[t])) + '</span>';
-    if (vis && T.fort) h += '<span class="puce or">Fort' + (T.br ? ', brèche ouverte' : '') + '</span>';
-    if (!vis) h += '<span class="puce">Forces inconnues</span>';
-    h += '</div><div class="rangee">' + mini(m.terrain, 3.3) + '<div class="t"><b>' + ter.n + '</b><span class="sous">' + ter.note + (m.froid ? ' Hivers meurtriers.' : '') + '</span></div></div>';
+    var h = '<div class="papier fiche"><div class="bandeau' + clair(c) + '" style="--c:' + c + '">' + flag(T.o, 2.3) + '<span class="nomT">' + esc(E.tname(X, t)) + '</span><span class="jeton" style="--c:rgba(0,0,0,.6)">' + (vis ? T.a : '?') + '</span></div><div class="corpsF">', ch = T.o === me ? '' : '<span class="puce">' + esc(X.fd[T.o].name) + '</span>' + relPuce(T.o);
+    if (X.capOf[t]) ch += '<span class="puce or">' + ICO.etoile + 'Capitale : ' + esc(E.capName(X, X.capOf[t])) + '</span>';
+    if (vis && T.fort) ch += '<span class="puce or">' + mini('fort', 1.5) + 'Fort' + (T.br ? ', brèche ouverte' : '') + '</span>';
+    if (!vis) ch += '<span class="puce">Forces inconnues</span>';
+    h += (haut || '') + (ch ? '<div class="chips">' + ch + '</div>' : '') + '<div class="rangee">' + mini(m.terrain, 3) + '<div class="t"><b>' + ter.n + '</b><span class="sous">' + ter.note + (m.froid ? ' Hivers meurtriers.' : '') + '</span></div></div>';
     if (vis) E.gensAt(X, t).forEach(function (id) { h += genLine(id); });
     return h + '</div></div>';
   }
@@ -1379,7 +1382,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     else if (G.phase === 'renforts') {
       h += F.pool > 0 ? consigne(F.pool > 1 ? 'renforts à placer' : 'renfort à placer', PH[0][2], F.pool) : consigne('Tous vos renforts sont placés.', PH[0][2]);
       if (ui.sel && G.T[ui.sel].o === me) {
-        h += terrInfo(ui.sel) + '<div class="ligne etire"><button class="btn vert" data-a="p1"' + (F.pool < 1 ? ' disabled' : '') + '>+1</button><button class="btn vert" data-a="p5"' + (F.pool < 5 ? ' disabled' : '') + '>+5</button><button class="btn vert" data-a="pT"' + (F.pool < 1 ? ' disabled' : '') + '>Tout</button></div>';
+        h += terrInfo(ui.sel, '<div class="ligne etire"><button class="btn vert" data-a="p1"' + (F.pool < 1 ? ' disabled' : '') + '>+1</button><button class="btn vert" data-a="p5"' + (F.pool < 5 ? ' disabled' : '') + '>+5</button><button class="btn vert" data-a="pT"' + (F.pool < 1 ? ' disabled' : '') + '>Tout</button></div>');
         var fw = E.fortWhy(X, ui.sel), rw = E.recruitWhy(X, ui.sel), nx = E.nextRecruit(X, me);
         h += '<div class="ligne etire"><button class="btn petit" data-a="fort"' + (fw ? ' disabled' : '') + '>' + mini('fort', 1.9) + 'Fort <span class="cout">' + E.FORT_COST + '</span></button>';
         if (nx) h += '<button class="btn petit" data-a="gen"' + (rw ? ' disabled' : '') + '>' + portrait(nx.id, me, 1.5) + esc(nx.name) + ' <span class="cout">' + E.GEN_COST + '</span></button>';
@@ -1387,7 +1390,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
         if (nx && !rw) h += '<p class="sous" style="color:var(--ivoire)">Général disponible : ' + esc(nx.name) + ', attaque ' + pips(nx.att) + ', défense ' + pips(nx.def) + (nx.trait ? ', ' + E.TRAITS[nx.trait].n.toLowerCase() : '') + '.</p>';
         else if (fw && !G.T[ui.sel].fort && F.pool >= E.FORT_COST) h += '<p class="sous" style="color:var(--ivoire)">' + esc(fw) + '</p>';
       } else h += (ui.sel ? terrInfo(ui.sel) : '') + consigne('Touchez un de vos territoires pour y placer des renforts, bâtir un fort ou nommer un général.');
-      h += '<div class="ligne etire actions"><button class="btn feu grand" data-a="versAttaque">' + (F.pool > 0 ? 'Placer le reste dans la capitale et attaquer' : 'Passer à l’attaque') + '</button></div>';
+      h += '<div class="ligne etire actions"><button class="btn feu grand" data-a="versAttaque"><span>Passer à l’attaque' + (F.pool > 0 ? '<small>Le reste des renforts ira dans la capitale</small>' : '') + '</span></button></div>';
     } else if (G.phase === 'attaque') {
       if (ui.sel && ui.tgt && G.T[ui.sel].o === me) {
         var max = G.T[ui.sel].a - 1; ui.commit = clamp(ui.commit, 1, max); var est = E.estimate(X, ui.sel, ui.tgt, ui.commit), B = G.T[ui.tgt];
