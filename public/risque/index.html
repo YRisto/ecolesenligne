@@ -159,7 +159,7 @@ table.mat td.mm { background: rgba(224, 112, 92, .36); } table.mat td.m { backgr
 
 /* Carte */
 .grat { fill: none; stroke: #fff; stroke-opacity: .1; stroke-width: 1; pointer-events: none; }
-.terr { stroke: #1f170d; stroke-opacity: .85; stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; pointer-events: all; transition: fill .25s, fill-opacity .25s; }
+.terr { stroke: #14100a; stroke-opacity: .9; stroke-width: 1.7; stroke-linejoin: round; cursor: pointer; pointer-events: all; transition: fill .25s, fill-opacity .25s; }
 .terr.cand { stroke: #ff5a3c; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 7 4; }
 .terr.candM { stroke: #7fc4ff; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 7 4; }
 .terr.sel { stroke: #fff; stroke-opacity: 1; stroke-width: 4; }
@@ -946,7 +946,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
   'use strict';
   var E = Engine, M = MAP; E.prepMap(M);
   var X = null, S = null, me = null;
-  var ui = { sel: null, tgt: null, commit: 1, moveN: 1, withGen: true, busy: false, pick: null, news: [], sound: true, fast: false, rep: null, butDe: null };
+  var ui = { sel: null, tgt: null, commit: 1, moveN: 1, withGen: true, busy: false, pick: null, news: [], sound: true, music: true, fast: false, rep: null, butDe: null };
   var view = { cx: M.w / 2, cy: M.h / 2, z: 0.5 }, tokK = 1;
   var SAVE = 'campagnes.partie.v2', PAPIER = '#ece6d6';
 
@@ -966,20 +966,37 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
 
   // ---------- sons (synthèse, aucun fichier) ----------
   var AC = null;
-  function ac() { if (!ui.sound) return null; if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === 'suspended') { try { AC.resume(); } catch (e) { } } return AC; }
-  function noise(dur, freq, gain, when) { var c = ac(); if (!c) return; try { var n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = gain; s.connect(f); f.connect(g); g.connect(c.destination); s.start(c.currentTime + (when || 0)); } catch (e) { } }
-  function tone(freq, dur, type, gain, when, slide) { var c = ac(); if (!c) return; try { var o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + (when || 0); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur); g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02); } catch (e) { } }
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (AC.state === 'suspended') { try { AC.resume(); } catch (e) { } } return AC; }
+  function noise(dur, freq, gain, when) { var c = ui.sound ? ac() : null; if (!c) return; try { var n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = gain; s.connect(f); f.connect(g); g.connect(c.destination); s.start(c.currentTime + (when || 0)); } catch (e) { } }
+  function tone(freq, dur, type, gain, when, slide) { var c = ui.sound ? ac() : null; if (!c) return; try { var o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + (when || 0); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur); g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02); } catch (e) { } }
+  var SND = { buf: {}, sfx: null, mus: null, src: null, loading: false };
+  function loadSounds() {
+    var c = ac(); if (!c || SND.loading) return; SND.loading = true;
+    SND.sfx = c.createGain(); SND.sfx.gain.value = 0.95; SND.sfx.connect(c.destination); SND.mus = c.createGain(); SND.mus.gain.value = ui.music ? 0.2 : 0; SND.mus.connect(c.destination);
+    ['canon', 'salve', 'tambour', 'marche', 'clairon', 'glas', 'cloche', 'pose', 'vagues', 'musique'].forEach(function (n) {
+      fetch(n === 'musique' ? 'musique.mp3' : 'sons/' + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, ko) { c.decodeAudioData(b, ok, ko); }); })
+        .then(function (buf) { SND.buf[n] = buf; if (n === 'musique') startMusic(); }).catch(function () { });
+    });
+  }
+  function startMusic() { var c = ac(); if (!c || !SND.buf.musique || SND.src) return; var s = c.createBufferSource(); s.buffer = SND.buf.musique; s.loop = true; s.connect(SND.mus); s.start(); SND.src = s; }
+  function duck(on) { var c = ac(); if (c && SND.mus) SND.mus.gain.setTargetAtTime(!ui.music ? 0 : on ? 0.07 : 0.2, c.currentTime, 0.35); }
+  function play(n, vol, when) { var c = ui.sound ? ac() : null, b = SND.buf[n]; if (!c || !b || !SND.sfx) return false; var s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol || 1; s.connect(g); g.connect(SND.sfx); s.start(c.currentTime + (when || 0)); return true; }
   var sfx = {
-    canon: function (w) { noise(0.9, 380, 0.9, w); tone(72, 0.55, 'sine', 0.8, w, 34); },
-    salve: function (w) { for (var i = 0; i < 8; i++) noise(0.07, 3000, 0.3, (w || 0) + i * 0.045 + Math.random() * 0.03); },
-    tambour: function () { for (var i = 0; i < 7; i++) { var w = i < 4 ? i * 0.16 : 0.64 + (i - 4) * 0.08; tone(105, 0.1, 'triangle', 0.5, w, 70); noise(0.05, 1100, 0.25, w); } },
-    victoire: function () { [392, 523, 659, 784].forEach(function (f, i) { tone(f, i === 3 ? 0.5 : 0.16, 'square', 0.09, i * 0.15); tone(f / 2, i === 3 ? 0.5 : 0.16, 'triangle', 0.12, i * 0.15); }); },
-    revers: function () { [330, 294, 247].forEach(function (f, i) { tone(f, 0.34, 'triangle', 0.16, i * 0.26); }); },
-    pose: function () { noise(0.05, 1500, 0.18); tone(190, 0.06, 'triangle', 0.15); },
-    clic: function () { tone(700, 0.03, 'square', 0.04); },
-    alerte: function () { tone(440, 0.12, 'square', 0.07); tone(440, 0.12, 'square', 0.07, 0.2); }
+    canon: function (w) { if (play('canon', 1, w)) return; noise(0.9, 380, 0.9, w); tone(72, 0.55, 'sine', 0.8, w, 34); },
+    salve: function (w) { if (play('salve', 0.9, w)) return; for (var i = 0; i < 8; i++) noise(0.07, 3000, 0.3, (w || 0) + i * 0.045 + Math.random() * 0.03); },
+    tambour: function () { if (play('tambour', 0.8)) return; for (var i = 0; i < 7; i++) { var w = i < 4 ? i * 0.16 : 0.64 + (i - 4) * 0.08; tone(105, 0.1, 'triangle', 0.5, w, 70); noise(0.05, 1100, 0.25, w); } },
+    victoire: function () { if (play('clairon', 0.8)) return; [392, 523, 659, 784].forEach(function (f, i) { tone(f, i === 3 ? 0.5 : 0.16, 'square', 0.09, i * 0.15); }); },
+    revers: function () { if (play('glas', 0.8)) return; [330, 294, 247].forEach(function (f, i) { tone(f, 0.34, 'triangle', 0.16, i * 0.26); }); },
+    pose: function () { if (play('pose', 0.9)) return; noise(0.05, 1500, 0.18); tone(190, 0.06, 'triangle', 0.15); },
+    marche: function () { play('marche', 0.7); },
+    vagues: function () { play('vagues', 0.7); },
+    clic: function () { tone(700, 0.03, 'square', 0.03); },
+    alerte: function () { if (play('cloche', 0.5)) return; tone(440, 0.12, 'square', 0.07); tone(440, 0.12, 'square', 0.07, 0.2); }
   };
-  document.addEventListener('pointerdown', function () { ac(); }, { passive: true });
+  var ATLAS = { ok: false, navire: false };
+  (function () { var a = new Image(); a.onload = function () { ATLAS.ok = true; }; a.src = 'unites.webp'; var b = new Image(); b.onload = function () { ATLAS.navire = true; }; b.src = 'navire.webp'; })();
+  document.addEventListener('pointerdown', function () { ac(); loadSounds(); startMusic(); }, { passive: true });
+
 
   // ---------- sauvegarde ----------
   function save() { if (!X) return; try { localStorage.setItem(SAVE, JSON.stringify({ G: X.G, label: S.date + ' · ' + E.dateLabel(X) })); } catch (e) { } }
@@ -1037,7 +1054,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     var G = X.G, cd = cands(), buts = ui.butDe ? E.goalState(X, ui.butDe).map(function (g) { return g.t; }) : [];
     M.terr.forEach(function (t) {
       var T = G.T[t.id], el = $('t_' + t.id);
-      el.setAttribute('fill', T.o === 'reb' ? '#fff' : X.fd[T.o].color); el.setAttribute('fill-opacity', T.o === 'reb' ? 0.04 : 0.5);
+      el.setAttribute('fill', T.o === 'reb' ? '#fff' : X.fd[T.o].color); el.setAttribute('fill-opacity', T.o === 'reb' ? 0.03 : 0.5);
       el.setAttribute('class', 'terr' + (ui.sel === t.id ? ' sel' : '') + (ui.tgt === t.id ? ' tgt' : '') + (cd[t.id] ? ' ' + cd[t.id] : '') + (buts.indexOf(t.id) >= 0 ? ' but' : ''));
     });
     var s = '';
@@ -1081,6 +1098,24 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
   }
   function arrow(a, b, cls) { var A = M.by[a], B = M.by[b], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, r = 18 * tokK; $('fleches').innerHTML += '<path class="fleche ' + (cls || '') + '" d="M' + (A.x + dx / L * r) + ',' + (A.y + dy / L * r) + ' L' + (B.x - dx / L * (r + 12)) + ',' + (B.y - dy / L * (r + 12)) + '"/>'; }
   function clearArrows() { $('fleches').innerHTML = ''; }
+  function marchAnim(from, to, f, o) { // une colonne de figurines (ou un navire) va d'un territoire vers l'autre
+    o = o || {}; return new Promise(function (res) {
+      var sea = !!(E.link(X, from, to) || {}).sea; if ((sea && !ATLAS.navire) || (!sea && !ATLAS.ok)) { res(); return; }
+      var A = M.by[from], B = M.by[to], part = o.part || 1, x1 = A.x, y1 = A.y, x2 = A.x + (B.x - A.x) * part, y2 = A.y + (B.y - A.y) * part, ns = 'http://www.w3.org/2000/svg';
+      var size = (sea ? 110 : 132) * clamp(tokK, 0.8, 1.4), row = f === 'reb' ? 7 : Math.max(0, X.G.order.indexOf(f)) % 8, flip = x2 < x1, g = document.createElementNS(ns, 'g'), sv = null, im = document.createElementNS(ns, 'image');
+      g.setAttribute('pointer-events', 'none');
+      if (sea) { im.setAttribute('href', 'navire.webp'); im.setAttribute('width', size); im.setAttribute('height', size); g.appendChild(im); }
+      else { sv = document.createElementNS(ns, 'svg'); sv.setAttribute('width', size); sv.setAttribute('height', size); sv.setAttribute('viewBox', '0 ' + row * 144 + ' 144 144'); im.setAttribute('href', 'unites.webp'); im.setAttribute('width', 1152); im.setAttribute('height', 1152); sv.appendChild(im); g.appendChild(sv); }
+      $('fleches').appendChild(g); if (sea) sfx.vagues(); else sfx.marche();
+      var dur = (o.dur || 1000) * (ui.fast ? 0.45 : 1), t0 = performance.now();
+      (function step(t) {
+        var k = Math.min(1, Math.max(0, (t - t0) / dur)), x = x1 + (x2 - x1) * k, y = y1 + (y2 - y1) * k;
+        if (sv) sv.setAttribute('viewBox', (Math.floor((t - t0) / 80) % 8) * 144 + ' ' + row * 144 + ' 144 144');
+        g.setAttribute('transform', 'translate(' + x + ',' + (y + (sea ? Math.sin(t / 170) * 2.5 : 0)) + ') scale(' + (flip ? -1 : 1) + ',1) translate(' + (-size / 2) + ',' + (-size * 0.74) + ')');
+        if (k < 1) requestAnimationFrame(step); else setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); res(); }, 80);
+      })(t0);
+    });
+  }
   function burst(t) { var m = M.by[t], id = 'e' + Date.now() + Math.floor(Math.random() * 99); $('fleches').innerHTML += '<circle id="' + id + '" class="eclat" cx="' + m.x + '" cy="' + m.y + '" r="' + (20 * tokK) + '"/>'; setTimeout(function () { var e = $(id); if (e) e.remove(); }, 420); }
   function toast(x, bad) { var d = document.createElement('div'); d.className = 'toast'; if (bad) d.style.borderLeftColor = '#d4472f'; d.textContent = x; var a = $('annonce'); a.appendChild(d); while (a.children.length > 3) a.removeChild(a.firstChild); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3400); }
 
@@ -1209,7 +1244,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     else if (a === 'versManoeuvre') { G.phase = 'manoeuvre'; ui.tgt = null; sfx.clic(); }
     else if (a === 'annule') { ui.tgt = null; }
     else if (a === 'attaque') { humanAttack(); return; }
-    else if (a === 'bouge') { var from = ui.sel, to = ui.tgt; if (E.move(X, from, to, ui.moveN, ui.withGen && E.gensAt(X, from).length > 0)) { sfx.pose(); ui.sel = to; ui.tgt = null; } }
+    else if (a === 'bouge') { var from = ui.sel, to = ui.tgt; if (E.move(X, from, to, ui.moveN, ui.withGen && E.gensAt(X, from).length > 0)) { ui.sel = to; ui.tgt = null; ui.busy = true; refreshAll(); marchAnim(from, to, me, {}).then(function () { sfx.pose(); ui.busy = false; save(); refreshAll(); }); return; } }
     else if (a === 'finTour') { endHumanTurn(); return; }
     save(); refreshAll();
   });
@@ -1230,7 +1265,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     var a = b.dataset.f; sfx.clic();
     if (a === 'x') closeFen();
     else if (a === 'obj') showObjectives(); else if (a === 'diplo') showDiplo(); else if (a === 'journal') showLog(); else if (a === 'regles') showRules();
-    else if (a === 'son') { ui.sound = !ui.sound; showMenu(); } else if (a === 'vite') { ui.fast = !ui.fast; showMenu(); }
+    else if (a === 'son') { ui.sound = !ui.sound; showMenu(); } else if (a === 'musique') { ui.music = !ui.music; duck(false); showMenu(); } else if (a === 'vite') { ui.fast = !ui.fast; showMenu(); }
     else if (a === 'quitter') { closeFen(); save(); X = null; renderAccueil(); show('accueil'); }
     else if (a === 'rejouer') { closeFen(); clearSave(); X = null; renderAccueil(); show('accueil'); }
     else if (a === 'treve') { var r = E.answerTruce(X, b.dataset.id, me); showDiplo('<b>' + esc(X.fd[b.dataset.id].name) + '</b> : « ' + esc(r.text) + ' »'); save(); refreshAll(); }
@@ -1271,7 +1306,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     var d = document.querySelector('#voile .dedans'); if (d) d.scrollTop = d.scrollHeight;
   }
   function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-  function showMenu() { fen('Campagnes', '<div class="liste"><button class="btn" data-f="obj">Objectifs des puissances</button><button class="btn" data-f="diplo">Diplomatie</button><button class="btn" data-f="journal">Journal de campagne</button><button class="btn" data-f="regles">Règles du jeu</button><button class="btn fil" data-f="son">Son : ' + (ui.sound ? 'activé' : 'coupé') + '</button><button class="btn fil" data-f="vite">Tours adverses : ' + (ui.fast ? 'rapides' : 'vitesse normale') + '</button><button class="btn fil" data-f="quitter">Quitter (la partie est gardée)</button></div>', ''); }
+  function showMenu() { fen('Campagnes', '<div class="liste"><button class="btn" data-f="obj">Objectifs des puissances</button><button class="btn" data-f="diplo">Diplomatie</button><button class="btn" data-f="journal">Journal de campagne</button><button class="btn" data-f="regles">Règles du jeu</button><button class="btn fil" data-f="musique">Musique : ' + (ui.music ? 'activée' : 'coupée') + '</button><button class="btn fil" data-f="son">Bruitages : ' + (ui.sound ? 'activés' : 'coupés') + '</button><button class="btn fil" data-f="vite">Tours adverses : ' + (ui.fast ? 'rapides' : 'vitesse normale') + '</button><button class="btn fil" data-f="quitter">Quitter (la partie est gardée)</button></div>', ''); }
   function cellMat(m) { var d = m[0] - m[1]; return '<td class="' + (d >= 0.5 ? 'pp' : d >= 0.15 ? 'p' : d <= -0.5 ? 'mm' : d <= -0.15 ? 'm' : '') + '">' + (d >= 0.5 ? '++' : d >= 0.15 ? '+' : d <= -0.5 ? '−−' : d <= -0.15 ? '−' : '=') + '</td>'; }
   function showRules() {
     var h = '<div class="regles"><h3>Le tour</h3><ul><li><b>Renforts.</b> Un tiers de vos territoires (3 au moins), plus 2 pour votre capitale, 1 par capitale prise et le bonus des régions tenues en entier. Un fort coûte ' + E.FORT_COST + ' renforts, un général ' + E.GEN_COST + '.</li><li><b>Attaque.</b> Autant de batailles que vous voulez, vers un territoire voisin ou par une traversée en pointillé.</li><li><b>Manœuvres.</b> ' + E.MOVES + ' déplacements entre vos territoires voisins.</li></ul>';
@@ -1329,8 +1364,8 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     for (var i = 0; i < 14 && !G.over && G.F[me].alive; i++) {
       var p = E.aiPickAttack(X); if (!p) break; var b = E.beginBattle(X, p.from, p.to, p.commit); if (!b) break;
       var seen = visible(p.from) || visible(p.to), mineHit = b.df === me;
-      if (mineHit && !G.autoDef) { focusOn([p.from, p.to]); arrow(p.from, p.to); sfx.alerte(); await sleep(350); await battleUI(b, 'def'); clearArrows(); refreshAll(); warNews(b, f); continue; }
-      if (seen) { if (mineHit) focusOn([p.from, p.to]); arrow(p.from, p.to); await sleep(mineHit ? 650 : 260); }
+      if (mineHit && !G.autoDef) { focusOn([p.from, p.to]); arrow(p.from, p.to); sfx.tambour(); await marchAnim(p.from, p.to, f, { part: 0.6, dur: 900 }); await battleUI(b, 'def'); clearArrows(); refreshAll(); warNews(b, f); continue; }
+      if (seen) { if (mineHit) focusOn([p.from, p.to]); arrow(p.from, p.to); await marchAnim(p.from, p.to, f, { part: 0.6, dur: mineHit ? 800 : 420 }); }
       for (var g = 0; g < 12; g++) { E.engage(X, b, E.aiAttTactic(X, b), E.aiDefTactic(X, b)); if (b.done) break; if (!E.aiKeepGoing(X, b)) { E.endBattle(X, b); break; } }
       if (seen) {
         var r = b.last;
@@ -1346,7 +1381,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
   function warNews(b, f) { var r = b.last; if (!r) return; ui.news.push({ k: 'guerre', t: b.to, x: r.conquered ? E.tname(X, b.to) + ' est perdu : ' + E.fname(X, f) + ' l’emporte.' : r.sieged ? 'Siège : ' + E.fname(X, f) + ' ouvre la brèche devant ' + E.tname(X, b.to) + '.' : E.tname(X, b.to) + ' a tenu face ' + E.fa(X, f) + ' (' + b.dLoss + ' pertes contre ' + b.aLoss + ').' }); }
   async function humanAttack() {
     var from = ui.sel, to = ui.tgt, b = E.beginBattle(X, from, to, ui.commit); if (!b) return;
-    ui.busy = true; arrow(from, to); refreshAll(); await battleUI(b, 'att'); clearArrows(); ui.busy = false; ui.tgt = null;
+    ui.busy = true; arrow(from, to); refreshAll(); await marchAnim(from, to, me, { part: 0.6 }); await battleUI(b, 'att'); clearArrows(); ui.busy = false; ui.tgt = null;
     if (b.last && b.last.conquered) ui.sel = to;
     save(); refreshAll();
   }
@@ -1443,7 +1478,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     var G = X.G, T = G.T[b.to], m = M.by[b.to], ter = E.TERR[m.terrain];
     var sub = ter.n + (T.fort ? ' · fort' + (b.open ? ' (brèche ouverte)' : ' intact') : '') + (X.capOf[b.to] ? ' · capitale' : '') + (E.season(X) === 3 ? ' · hiver' : '') + (b.sea ? ' · débarquement' : '');
     fen('Bataille : ' + esc(E.tname(X, b.to)), '<div class="batG"><div class="batL"><p class="note">' + esc(sub) + '</p><svg id="champ" viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg"></svg><div class="camps" id="bCamps"></div></div><div id="bZone"></div></div>', '', { cls: 'bat', lock: true });
-    var zone = $('bZone'), first = true;
+    var zone = $('bZone'), first = true; duck(true);
     for (; ;) {
       drawField(b, b.commit, T.a); $('bCamps').innerHTML = sideBox(b, 'a') + sideBox(b, 'd');
       var aiT = side === 'att' ? E.aiDefTactic(X, b) : E.aiAttTactic(X, b), opts = E.tactics(X, b)[side === 'att' ? 'att' : 'def'], set = side === 'att' ? E.ATT : E.DEF, sc = scout(b, side, aiT);
@@ -1475,7 +1510,7 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
       if (side === 'att' && v === 'stop') { E.endBattle(X, b); break; }
       if (side === 'def' && !again) break;
     }
-    closeFen();
+    duck(false); closeFen();
   }
 
   // ---------- démarrage ----------
