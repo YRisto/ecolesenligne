@@ -71,7 +71,7 @@ p { margin: 0; }
 #haut .qui i { width: 12px; height: 12px; border-radius: 2px; flex: none; }
 #haut .qui b { color: var(--texte); font-weight: 600; }
 #corps { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-#carteBox { position: relative; flex: 1; min-height: 0; background: #7f9fae; overflow: hidden; touch-action: none; }
+#carteBox { position: relative; flex: 1; min-height: 0; background: #0b1420; overflow: hidden; touch-action: none; }
 #carte { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 #zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 #zoom button { width: 42px; height: 42px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, .25); background: rgba(14, 24, 40, .82); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
@@ -158,36 +158,31 @@ table.mat td.mm { background: rgba(224, 112, 92, .36); } table.mat td.m { backgr
 .note { color: var(--sourd); font-size: 15px; }
 
 /* Carte */
-.mer { fill: #9db7c2; }
-.grat { fill: none; stroke: #fff; stroke-opacity: .2; stroke-width: 1; }
-.cote1 { fill: none; stroke: #e9f1f2; stroke-opacity: .5; stroke-width: 5; stroke-linejoin: round; }
-.cote2 { fill: none; stroke: #e9f1f2; stroke-opacity: .28; stroke-width: 13; stroke-linejoin: round; }
-.cote3 { fill: none; stroke: #e9f1f2; stroke-opacity: .16; stroke-width: 24; stroke-linejoin: round; }
-.lointain { fill: url(#hachures); stroke: #7e7a6c; stroke-width: .8; }
-.terr { stroke: #40403a; stroke-width: 1; stroke-linejoin: round; cursor: pointer; transition: fill .25s; }
-.terr.cand { stroke: var(--vermillon); stroke-width: 2.6; stroke-dasharray: 7 4; }
-.terr.candM { stroke: #1d5c8f; stroke-width: 2.6; stroke-dasharray: 7 4; }
-.terr.sel { stroke: #111; stroke-width: 4; }
-.terr.tgt { stroke: var(--vermillon); stroke-width: 4.5; }
-.terr.but { stroke: #8a6a12; stroke-width: 3.2; }
-.contour { fill: none; stroke: #2c2c28; stroke-width: 1.6; stroke-linejoin: round; pointer-events: none; }
-.liaison { fill: none; stroke: #2b4a66; stroke-width: 2.4; stroke-dasharray: 3 6; stroke-linecap: round; pointer-events: none; }
-.liaison.ferme { stroke: #9a3d2f; stroke-dasharray: 2 9; }
-.nomMer { font-family: var(--titre); font-style: italic; font-size: 21px; fill: #3e6377; fill-opacity: .8; text-anchor: middle; pointer-events: none; letter-spacing: .12em; }
+.grat { fill: none; stroke: #fff; stroke-opacity: .1; stroke-width: 1; pointer-events: none; }
+.terr { stroke: #1f170d; stroke-opacity: .85; stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; pointer-events: all; transition: fill .25s, fill-opacity .25s; }
+.terr.cand { stroke: #ff5a3c; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 7 4; }
+.terr.candM { stroke: #7fc4ff; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 7 4; }
+.terr.sel { stroke: #fff; stroke-opacity: 1; stroke-width: 4; }
+.terr.tgt { stroke: #ff5a3c; stroke-opacity: 1; stroke-width: 5; }
+.terr.but { stroke: #ffd76a; stroke-opacity: 1; stroke-width: 3.4; }
+.contour { fill: none; stroke: #17120a; stroke-opacity: .8; stroke-width: 1.4; stroke-linejoin: round; pointer-events: none; }
+.liaison { fill: none; stroke: #f1e9d2; stroke-opacity: .85; stroke-width: 2.4; stroke-dasharray: 3 6; stroke-linecap: round; pointer-events: none; }
+.liaison.ferme { stroke: #ff8a70; stroke-dasharray: 2 9; }
+.nomMer { font-family: var(--titre); font-style: italic; font-size: 21px; fill: #dcebee; fill-opacity: .7; text-anchor: middle; pointer-events: none; letter-spacing: .14em; }
 .tok { cursor: pointer; }
-.tok circle.c { stroke: #fff; stroke-width: 2.2; }
-.tok text.n { font-family: var(--corps); font-weight: 700; font-size: 16px; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
-.tok text.lbl { font-family: var(--corps); font-weight: 600; font-size: 12.5px; text-anchor: middle; fill: #1d1d1a; paint-order: stroke; stroke: rgba(240, 236, 224, .92); stroke-width: 3.4px; stroke-linejoin: round; pointer-events: none; }
-.tok .fort { fill: #f4efdf; stroke: #2a2a26; stroke-width: 2; }
-.tok .fort.breche { stroke-dasharray: 4 4; stroke: #a3301f; }
-.tok .cap { fill: var(--laiton); stroke: #3a2c08; stroke-width: 1.2; }
-.tok .genb { fill: #181818; stroke: #fff; stroke-width: 1.4; }
+.tok .omb { fill: #000; opacity: .38; }
+.tok text.n { font-family: var(--corps); font-weight: 700; font-size: 15.5px; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: rgba(0, 0, 0, .35); stroke-width: 1.6px; }
+.tok text.lbl { font-family: var(--corps); font-weight: 700; font-size: 12.5px; text-anchor: middle; fill: #fff8e3; paint-order: stroke; stroke: rgba(18, 13, 6, .92); stroke-width: 3.6px; stroke-linejoin: round; pointer-events: none; letter-spacing: .02em; }
+.tok .fort { fill: #d8d0ba; stroke: #17120a; stroke-width: 2.2; }
+.tok .fort.breche { stroke-dasharray: 4 4; stroke: #ff5a3c; }
+.tok .cap { fill: #ffd76a; stroke: #2a1d05; stroke-width: 1.3; }
+.tok .genb { fill: #120e08; stroke: #f1d27c; stroke-width: 1.4; }
 .tok .gent { fill: #f3d47e; font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; }
-.tok .terrain { fill: none; stroke: #55544a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .75; pointer-events: none; }
-#carte.loin .tok text.lbl, #carte.loin .tok .terrain { display: none; }
-.fleche { fill: none; stroke: var(--vermillon); stroke-width: 6; stroke-linecap: round; pointer-events: none; marker-end: url(#pointe); opacity: .92; }
-.fleche.m { stroke: #1d5c8f; marker-end: url(#pointeM); }
-.eclat { fill: #fff3c4; stroke: var(--vermillon); stroke-width: 3; pointer-events: none; }
+.tok .gens { fill: #f3d47e; }
+#carte.loin .tok text.lbl { display: none; }
+.fleche { fill: none; stroke: #ff5a3c; stroke-width: 6.5; stroke-linecap: round; pointer-events: none; marker-end: url(#pointe); }
+.fleche.m { stroke: #7fc4ff; marker-end: url(#pointeM); }
+.eclat { fill: #fff3c4; stroke: #ff5a3c; stroke-width: 3; pointer-events: none; }
 
 /* Grand écran ou téléphone couché : panneau à droite */
 @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
@@ -1026,17 +1021,15 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
   var FORT = 'M0,-23 L8,-15 L18,-18 L15,-8 L23,0 L15,8 L18,18 L8,15 L0,23 L-8,15 L-18,18 L-15,8 L-23,0 L-15,-8 L-18,-18 L-8,-15 Z';
   var STAR = 'M0,-8 L2.4,-2.6 L8,-2.6 L3.4,1 L5.2,7 L0,3.4 L-5.2,7 L-3.4,1 L-8,-2.6 L-2.4,-2.6 Z';
   function buildMap() {
-    var s = '<defs><pattern id="hachures" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="7" height="7" fill="#d5cdb9"/><line x1="0" y1="0" x2="0" y2="7" stroke="#b7ae98" stroke-width="2.4"/></pattern>'
-      + '<marker id="pointe" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4472f"/></marker><marker id="pointeM" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1d5c8f"/></marker></defs>'
-      + '<rect class="mer" x="-800" y="-800" width="' + (M.w + 1600) + '" height="' + (M.h + 1600) + '"/><path class="grat" d="' + M.graticule + '"/>'
-      + '<path class="cote3" d="' + M.landPath + '"/><path class="cote2" d="' + M.landPath + '"/><path class="cote1" d="' + M.landPath + '"/>'
-      + '<path d="' + M.landPath + '" fill="' + PAPIER + '"/><path class="lointain" d="' + M.voidPath + '"/><g id="terrs">';
+    var s = '<defs><linearGradient id="laiton" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3a1"/><stop offset=".5" stop-color="#c79a3c"/><stop offset="1" stop-color="#7a5a16"/></linearGradient>'
+      + '<marker id="pointe" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#ff5a3c"/></marker><marker id="pointeM" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#7fc4ff"/></marker></defs>'
+      + '<rect x="-900" y="-900" width="' + (M.w + 1800) + '" height="' + (M.h + 1800) + '" fill="#0b1420"/><image href="carte.jpg" x="0" y="0" width="' + M.w + '" height="' + M.h + '" preserveAspectRatio="none"/><path class="grat" d="' + M.graticule + '"/><g id="terrs">';
     M.terr.forEach(function (t) { s += '<path class="terr" id="t_' + t.id + '" data-t="' + t.id + '" d="' + t.d + '"/>'; });
     s += '</g><path class="contour" d="' + M.landPath + '"/><g id="liaisons">';
     M.sea.forEach(function (l) { var mx = (l[2] + l[4]) / 2, my = (l[3] + l[5]) / 2, dx = l[4] - l[2], dy = l[5] - l[3]; s += '<path class="liaison" d="M' + l[2] + ',' + l[3] + ' Q' + (mx - dy * 0.18) + ',' + (my + dx * 0.18) + ' ' + l[4] + ',' + l[5] + '"/>'; });
     s += '</g><g>'; M.seaNames.forEach(function (n) { s += '<text class="nomMer" x="' + n.x + '" y="' + n.y + '"' + (n.rot ? ' transform="rotate(' + n.rot + ' ' + n.x + ' ' + n.y + ')"' : '') + '>' + esc(n.n) + '</text>'; });
-    s += '</g><g class="rose" transform="translate(78,262)"><circle r="38" fill="none" stroke="#2f4f66" stroke-opacity=".45"/><circle r="30" fill="none" stroke="#2f4f66" stroke-opacity=".25"/><path d="M0,-46 L7,-7 L46,0 L7,7 L0,46 L-7,7 L-46,0 L-7,-7 Z" fill="#e8eef0" fill-opacity=".75" stroke="#2f4f66" stroke-opacity=".7"/><path d="M0,-46 L7,-7 L0,0 Z M46,0 L7,7 L0,0 Z M0,46 L-7,7 L0,0 Z M-46,0 L-7,-7 L0,0 Z" fill="#2f4f66" fill-opacity=".6"/><path d="M22,-22 L5,-5 M22,22 L5,5 M-22,22 L-5,5 M-22,-22 L-5,-5" stroke="#2f4f66" stroke-opacity=".6" stroke-width="2"/><text y="-52" text-anchor="middle" font-size="17" fill="#2f4f66" style="font-family:var(--titre)">N</text></g>'
-      + '<rect x="0" y="0" width="' + M.w + '" height="' + M.h + '" fill="none" stroke="#1b2a44" stroke-width="5" pointer-events="none"/><rect x="9" y="9" width="' + (M.w - 18) + '" height="' + (M.h - 18) + '" fill="none" stroke="#1b2a44" stroke-width="1.2" pointer-events="none"/>'
+    s += '</g><g class="rose" transform="translate(78,262)"><circle r="38" fill="none" stroke="#e9dfc2" stroke-opacity=".5"/><circle r="30" fill="none" stroke="#e9dfc2" stroke-opacity=".3"/><path d="M0,-46 L7,-7 L46,0 L7,7 L0,46 L-7,7 L-46,0 L-7,-7 Z" fill="#efe6cc" fill-opacity=".85" stroke="#1d2b33" stroke-opacity=".7"/><path d="M0,-46 L7,-7 L0,0 Z M46,0 L7,7 L0,0 Z M0,46 L-7,7 L0,0 Z M-46,0 L-7,-7 L0,0 Z" fill="#16303d" fill-opacity=".75"/><path d="M22,-22 L5,-5 M22,22 L5,5 M-22,22 L-5,5 M-22,-22 L-5,-5" stroke="#efe6cc" stroke-opacity=".7" stroke-width="2"/><text y="-52" text-anchor="middle" font-size="17" fill="#efe6cc" style="font-family:var(--titre)">N</text></g>'
+      + '<rect x="0" y="0" width="' + M.w + '" height="' + M.h + '" fill="none" stroke="#14100a" stroke-width="6" pointer-events="none"/><rect x="10" y="10" width="' + (M.w - 20) + '" height="' + (M.h - 20) + '" fill="none" stroke="#e9dfc2" stroke-opacity=".55" stroke-width="1.4" pointer-events="none"/>'
       + '<g id="fleches"></g><g id="tokens"></g>';
     $('carte').innerHTML = s;
   }
@@ -1044,19 +1037,19 @@ if (typeof module !== 'undefined') module.exports = Scenarios;
     var G = X.G, cd = cands(), buts = ui.butDe ? E.goalState(X, ui.butDe).map(function (g) { return g.t; }) : [];
     M.terr.forEach(function (t) {
       var T = G.T[t.id], el = $('t_' + t.id);
-      el.setAttribute('fill', T.o === 'reb' ? '#d9d2be' : mix(X.fd[T.o].color, PAPIER, 0.58));
+      el.setAttribute('fill', T.o === 'reb' ? '#fff' : X.fd[T.o].color); el.setAttribute('fill-opacity', T.o === 'reb' ? 0.04 : 0.5);
       el.setAttribute('class', 'terr' + (ui.sel === t.id ? ' sel' : '') + (ui.tgt === t.id ? ' tgt' : '') + (cd[t.id] ? ' ' + cd[t.id] : '') + (buts.indexOf(t.id) >= 0 ? ' but' : ''));
     });
     var s = '';
     M.terr.forEach(function (t) {
       var T = G.T[t.id], vis = visible(t.id), c = col(T.o), gs = vis ? E.gensAt(X, t.id) : [];
       s += '<g class="tok" data-t="' + t.id + '" transform="translate(' + t.x + ',' + t.y + ') scale(' + tokK + ')">';
-      if (GLYPH[t.terrain]) s += '<path class="terrain" transform="translate(-29,-1)" d="' + GLYPH[t.terrain] + '"/>';
+      s += '<ellipse class="omb" cx="2" cy="16" rx="16" ry="6"/>';
       if (vis && T.fort) s += '<path class="fort' + (T.br ? ' breche' : '') + '" d="' + FORT + '"/>';
-      s += '<circle class="c" r="15" fill="' + c + '"/><text class="n" y="5.6" fill="' + (lum(c) > 0.62 ? '#1b1b1b' : '#fff') + '">' + (vis ? T.a : '?') + '</text>';
-      if (X.capOf[t.id]) s += '<path class="cap" transform="translate(0,-26)" d="' + STAR + '"/>';
-      if (gs.length) s += '<g transform="translate(16,-12)"><circle class="genb" r="8.5"/><text class="gent" y="4">' + (gs.length > 1 ? gs.length : 'G') + '</text></g>';
-      s += '<text class="lbl" y="' + (vis && T.fort ? 38 : 31) + '">' + esc(E.tname(X, t.id)) + '</text></g>';
+      s += '<circle r="17" fill="#120e08"/><circle r="15.6" fill="url(#laiton)"/><circle class="c" r="12.8" fill="' + c + '"/><path d="M-10.6,-6.4 A12.4,12.4 0 0 1 10.6,-6.4 A17,11 0 0 0 -10.6,-6.4 Z" fill="#fff" opacity=".2"/><text class="n" y="5.4" fill="' + (lum(c) > 0.62 ? '#17130c' : '#fff') + '">' + (vis ? T.a : '?') + '</text>';
+      if (X.capOf[t.id]) s += '<path class="cap" transform="translate(0,-27)" d="' + STAR + '"/>';
+      if (gs.length) s += '<g transform="translate(17,-13)"><circle class="genb" r="8.5"/>' + (gs.length > 1 ? '<text class="gent" y="4">' + gs.length + '</text>' : '<path class="gens" transform="scale(.72)" d="' + STAR + '"/>') + '</g>';
+      s += '<text class="lbl" y="' + (vis && T.fort ? 40 : 34) + '">' + esc(E.tname(X, t.id)) + '</text></g>';
     });
     $('tokens').innerHTML = s;
     var ls = $('liaisons').children; for (var i = 0; i < ls.length; i++) ls[i].setAttribute('class', 'liaison' + (G.storm ? ' ferme' : ''));
