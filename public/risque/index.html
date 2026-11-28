@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>/* Servie à une adresse sans barre finale (…/risque), la page chercherait ses fichiers un dossier trop haut : on fixe la base. */
+(function(){var p=location.pathname;if(!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p)){var b=document.createElement("base");b.href=p+"/";document.head.appendChild(b);}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Campagnes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
